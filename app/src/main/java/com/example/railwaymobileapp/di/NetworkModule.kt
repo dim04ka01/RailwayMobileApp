@@ -1,10 +1,10 @@
-package com.example.railwayapp.di
+package com.example.railwaymobileapp.di
 
-import com.example.railwayapp.BuildConfig
-import com.example.railwayapp.data.remote.AuthInterceptor
-import com.example.railwayapp.data.remote.api.AuthApi
-import com.example.railwayapp.data.remote.api.LocomotiveApi
-import com.example.railwayapp.data.remote.api.WagonApi
+import com.example.railwaymobileapp.BuildConfig
+import com.example.railwaymobileapp.data.remote.AuthInterceptor
+import com.example.railwaymobileapp.data.remote.api.AuthApi
+import com.example.railwaymobileapp.data.remote.api.LocomotiveApi
+import com.example.railwaymobileapp.data.remote.api.WagonApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

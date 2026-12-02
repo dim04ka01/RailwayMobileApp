@@ -1,6 +1,6 @@
-package com.example.railwayapp.data.remote
+package com.example.railwaymobileapp.data.remote
 
-import com.example.railwayapp.data.local.TokenStorage
+import com.example.railwaymobileapp.data.local.TokenStorage
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response

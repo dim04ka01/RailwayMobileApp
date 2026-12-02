@@ -1,4 +1,4 @@
-package com.example.railwayapp.data.model.transport
+package com.example.railwaymobileapp.data.model.transport
 
 import com.google.gson.annotations.SerializedName
 

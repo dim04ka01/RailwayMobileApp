@@ -1,10 +1,10 @@
-package com.example.railwayapp.data.repository
+package com.example.railwaymobileapp.data.repository
 
-import com.example.railwayapp.data.local.TokenStorage
-import com.example.railwayapp.data.model.auth.LoginRequest
-import com.example.railwayapp.data.model.auth.UserDto
-import com.example.railwayapp.data.remote.ApiResult
-import com.example.railwayapp.data.remote.api.AuthApi
+import com.example.railwaymobileapp.data.local.TokenStorage
+import com.example.railwaymobileapp.data.model.auth.LoginRequest
+import com.example.railwaymobileapp.data.model.auth.UserDto
+import com.example.railwaymobileapp.data.remote.ApiResult
+import com.example.railwaymobileapp.data.remote.api.AuthApi
 import kotlinx.coroutines.flow.Flow
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException

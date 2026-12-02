@@ -1,11 +1,11 @@
-package com.example.railwayapp.ui.navigation
+package com.example.railwaymobileapp.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.railwayapp.ui.auth.LoginScreen
-import com.example.railwayapp.ui.home.HomeScreen
+import com.example.railwaymobileapp.ui.auth.LoginScreen
+import com.example.railwaymobileapp.ui.home.HomeScreen
 
 @Composable
 fun AppNavHost() {
@@ -13,32 +13,27 @@ fun AppNavHost() {
 
     NavHost(
         navController = navController,
-        startDestination = Routes.LOGIN
+        startDestination = "login"
     ) {
-        composable(Routes.LOGIN) {
+        composable("login") {
             LoginScreen(
                 onLoginSuccess = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    navController.navigate("home") {
+                        popUpTo("login") { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(Routes.HOME) {
+        composable("home") {
             HomeScreen(
                 onLogout = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(Routes.HOME) { inclusive = true }
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
                     }
                 },
-                onOpenWagons = { navController.navigate(Routes.WAGONS) }
+                onOpenWagons = { /* Позже добавим навигацию */ }
             )
-        }
-
-        composable(Routes.WAGONS) {
-            // Заглушка — заменим на реальный экран на этапе 4
-            androidx.compose.material3.Text("Список вагонов (в разработке)")
         }
     }
 }

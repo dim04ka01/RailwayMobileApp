@@ -1,4 +1,4 @@
-package com.example.railwayapp.ui.home
+package com.example.railwaymobileapp.ui.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons

@@ -1,4 +1,4 @@
-package com.example.railwayapp.di
+package com.example.railwaymobileapp.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore

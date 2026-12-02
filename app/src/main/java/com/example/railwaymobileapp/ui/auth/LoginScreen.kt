@@ -1,4 +1,4 @@
-package com.example.railwayapp.ui.auth
+package com.example.railwaymobileapp.ui.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions

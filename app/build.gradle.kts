@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.railwayapp"
+    namespace = "com.example.railwaymobileapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.railwayapp"
+        applicationId = "com.example.railwaymobileapp"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

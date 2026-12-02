@@ -1,4 +1,4 @@
-package com.example.railwayapp.data.local
+package com.example.railwaymobileapp.data.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

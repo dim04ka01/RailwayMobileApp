@@ -1,4 +1,4 @@
-package com.example.railwayapp.data.remote
+package com.example.railwaymobileapp.data.remote
 
 sealed class ApiResult<out T> {
     data class Success<T>(val data: T) : ApiResult<T>()

@@ -1,6 +1,6 @@
-package com.example.railwayapp.data.remote.api
+package com.example.railwaymobileapp.data.remote.api
 
-import com.example.railwayapp.data.model.transport.LocomotiveDto
+import com.example.railwaymobileapp.data.model.transport.LocomotiveDto
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path

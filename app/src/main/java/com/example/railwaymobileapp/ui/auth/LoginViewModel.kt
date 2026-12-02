@@ -1,9 +1,9 @@
-package com.example.railwayapp.ui.auth
+package com.example.railwaymobileapp.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.railwayapp.data.remote.ApiResult
-import com.example.railwayapp.data.repository.AuthRepository
+import com.example.railwaymobileapp.data.remote.ApiResult
+import com.example.railwaymobileapp.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

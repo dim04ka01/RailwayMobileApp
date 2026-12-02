@@ -1,7 +1,7 @@
-package com.example.railwayapp.data.remote.api
+package com.example.railwaymobileapp.data.remote.api
 
-import com.example.railwayapp.data.model.auth.LoginRequest
-import com.example.railwayapp.data.model.auth.LoginResponse
+import com.example.railwaymobileapp.data.model.auth.LoginRequest
+import com.example.railwaymobileapp.data.model.auth.LoginResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST

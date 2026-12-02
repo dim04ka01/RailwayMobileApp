@@ -1,4 +1,4 @@
-package com.example.railwayapp.ui.navigation
+package com.example.railwaymobileapp.ui.navigation
 
 object Routes {
     const val LOGIN  = "login"

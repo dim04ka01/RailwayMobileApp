@@ -1,11 +1,11 @@
-package com.example.railwaymobileapp // <-- Обратите внимание на пакет!
+package com.example.railwaymobileapp // <-- ИСПРАВЛЕНО
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.railwaymobileapp.ui.navigation.AppNavHost
-import com.example.railwaymobileapp.ui.theme.RailwayMobileAppTheme
+import com.example.railwaymobileapp.ui.navigation.AppNavHost // <-- ИСПРАВЛЕНО
+import com.example.railwaymobileapp.ui.theme.RailwayMobileAppTheme // <-- ИСПРАВЛЕНО
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            RailwayMobileAppTheme  {
+            RailwayMobileAppTheme {
                 AppNavHost()
             }
         }

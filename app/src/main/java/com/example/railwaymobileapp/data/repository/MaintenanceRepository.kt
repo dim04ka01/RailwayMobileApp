@@ -3,6 +3,7 @@ package com.example.railwaymobileapp.data.repository
 import com.example.railwaymobileapp.data.model.maintenance.*
 import com.example.railwaymobileapp.data.remote.ApiResult
 import com.example.railwaymobileapp.data.remote.api.MaintenanceApi
+import com.example.railwaymobileapp.data.remote.api.UploadApi
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.inject.Inject
@@ -10,8 +11,11 @@ import javax.inject.Singleton
 
 @Singleton
 class MaintenanceRepository @Inject constructor(
-    private val api: MaintenanceApi
+    private val api: MaintenanceApi,
+    private val uploadApi: UploadApi
 ) {
+    // ---------- Заявки ----------
+
     suspend fun getRequests(): ApiResult<List<MaintenanceRequestDto>> = safeCall {
         api.getMaintenanceRequests()
     }
@@ -24,6 +28,8 @@ class MaintenanceRepository @Inject constructor(
         api.getActiveRequestsForTransport(transportId)
     }
 
+    // ---------- История обслуживания ----------
+
     suspend fun getRecords(): ApiResult<List<MaintenanceRecordDto>> = safeCall {
         api.getMaintenanceRecords()
     }
@@ -31,6 +37,18 @@ class MaintenanceRepository @Inject constructor(
     suspend fun createRecord(body: CreateMaintenanceRecordRequest): ApiResult<MaintenanceRecordDto> = safeCall {
         api.createMaintenanceRecord(body)
     }
+
+    // ---------- Вложения ----------
+
+    suspend fun getRequestAttachments(requestId: Int): ApiResult<List<AttachmentDto>> = safeCall {
+        uploadApi.getAttachments("MaintenanceRequest", requestId)
+    }
+
+    suspend fun getRecordAttachments(recordId: Int): ApiResult<List<AttachmentDto>> = safeCall {
+        uploadApi.getAttachments("MaintenanceRecord", recordId)
+    }
+
+    // ---------- Общая обёртка ----------
 
     private suspend fun <T> safeCall(block: suspend () -> retrofit2.Response<T>): ApiResult<T> {
         return try {

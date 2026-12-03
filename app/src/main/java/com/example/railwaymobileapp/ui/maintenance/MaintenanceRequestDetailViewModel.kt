@@ -3,6 +3,7 @@ package com.example.railwaymobileapp.ui.maintenance
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.railwaymobileapp.data.model.maintenance.AttachmentDto
 import com.example.railwaymobileapp.data.model.maintenance.MaintenanceRequestDto
 import com.example.railwaymobileapp.data.remote.ApiResult
 import com.example.railwaymobileapp.data.repository.MaintenanceRepository
@@ -16,6 +17,8 @@ import javax.inject.Inject
 
 data class MaintenanceRequestDetailUiState(
     val request: MaintenanceRequestDto? = null,
+    val attachments: List<AttachmentDto> = emptyList(), // <--- ТЕ САМЫЕ ПОЛЯ
+    val isLoadingAttachments: Boolean = false,         // <--- КОТОРЫХ НЕ ХВАТАЕТ
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -37,8 +40,26 @@ class MaintenanceRequestDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             when (val result = repository.getRequest(requestId)) {
-                is ApiResult.Success -> _uiState.update { it.copy(isLoading = false, request = result.data) }
-                is ApiResult.Error   -> _uiState.update { it.copy(isLoading = false, error = result.message) }
+                is ApiResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, request = result.data) }
+                    loadAttachments() // <--- Запускаем загрузку фото
+                }
+                is ApiResult.Error -> _uiState.update {
+                    it.copy(isLoading = false, error = result.message)
+                }
+            }
+        }
+    }
+
+    private fun loadAttachments() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingAttachments = true) }
+            val result = repository.getRequestAttachments(requestId)
+            _uiState.update {
+                it.copy(
+                    isLoadingAttachments = false,
+                    attachments = (result as? ApiResult.Success)?.data.orEmpty()
+                )
             }
         }
     }

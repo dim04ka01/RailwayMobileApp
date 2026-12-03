@@ -14,8 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.railwaymobileapp.data.model.maintenance.AttachmentDto
 import com.example.railwaymobileapp.data.model.maintenance.MaintenanceRecordDto
 import com.example.railwaymobileapp.data.model.maintenance.MaintenanceRequestDto
 
@@ -28,6 +32,16 @@ fun MaintenanceScreen(
     viewModel: MaintenanceViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadAll()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var selectedTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
@@ -72,11 +86,13 @@ fun MaintenanceScreen(
                 selectedTab == 0 -> RequestsTab(
                     uiState = uiState,
                     onStatusFilterChange = viewModel::onRequestStatusFilterChange,
-                    onRequestClick = { request -> onRequestClick(request.id) }
+                    onRequestClick = { request -> onRequestClick(request.id) },
+                    loadAttachments = viewModel::loadAttachments
                 )
                 else -> RecordsTab(
                     uiState = uiState,
-                    onTransportFilterChange = viewModel::onRecordTransportFilterChange
+                    onTransportFilterChange = viewModel::onRecordTransportFilterChange,
+                    loadAttachments = viewModel::loadAttachments
                 )
             }
         }
@@ -87,7 +103,8 @@ fun MaintenanceScreen(
 private fun RequestsTab(
     uiState: MaintenanceUiState,
     onStatusFilterChange: (String?) -> Unit,
-    onRequestClick: (MaintenanceRequestDto) -> Unit
+    onRequestClick: (MaintenanceRequestDto) -> Unit,
+    loadAttachments: suspend (String, Int) -> List<AttachmentDto>
 ) {
     Column(Modifier.fillMaxSize()) {
         if (uiState.availableRequestStatuses.isNotEmpty()) {
@@ -117,14 +134,22 @@ private fun RequestsTab(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(uiState.filteredRequests, key = { it.id }) { request ->
-                RequestCard(request, onClick = { onRequestClick(request) })
+                RequestCard(
+                    request = request,
+                    onClick = { onRequestClick(request) },
+                    loadAttachments = loadAttachments
+                )
             }
         }
     }
 }
 
 @Composable
-private fun RequestCard(request: MaintenanceRequestDto, onClick: () -> Unit) {
+private fun RequestCard(
+    request: MaintenanceRequestDto,
+    onClick: () -> Unit,
+    loadAttachments: suspend (String, Int) -> List<AttachmentDto>
+) {
     Card(
         Modifier.fillMaxWidth().clickable { onClick() },
         elevation = CardDefaults.cardElevation(2.dp)
@@ -145,6 +170,16 @@ private fun RequestCard(request: MaintenanceRequestDto, onClick: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
             Text("Создана: ${request.createdAt}", style = MaterialTheme.typography.labelSmall)
+
+            if (request.photoCount > 0) {
+                Spacer(Modifier.height(8.dp))
+                AttachmentThumbnails(
+                    entityType = "MaintenanceRequest",
+                    entityId = request.id,
+                    photoCount = request.photoCount,
+                    loadAttachments = loadAttachments
+                )
+            }
         }
     }
 }
@@ -152,7 +187,8 @@ private fun RequestCard(request: MaintenanceRequestDto, onClick: () -> Unit) {
 @Composable
 private fun RecordsTab(
     uiState: MaintenanceUiState,
-    onTransportFilterChange: (String?) -> Unit
+    onTransportFilterChange: (String?) -> Unit,
+    loadAttachments: suspend (String, Int) -> List<AttachmentDto>
 ) {
     Column(Modifier.fillMaxSize()) {
         if (uiState.availableRecordTransports.isNotEmpty()) {
@@ -182,14 +218,17 @@ private fun RecordsTab(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(uiState.filteredRecords, key = { it.id }) { record ->
-                RecordCard(record)
+                RecordCard(record, loadAttachments = loadAttachments)
             }
         }
     }
 }
 
 @Composable
-private fun RecordCard(record: MaintenanceRecordDto) {
+private fun RecordCard(
+    record: MaintenanceRecordDto,
+    loadAttachments: suspend (String, Int) -> List<AttachmentDto>
+) {
     Card(Modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(2.dp)) {
         Column(Modifier.padding(16.dp)) {
             Row(
@@ -211,6 +250,16 @@ private fun RecordCard(record: MaintenanceRecordDto) {
             }
             if (record.requestId != null) {
                 Text("По заявке №${record.requestId}", style = MaterialTheme.typography.labelSmall)
+            }
+
+            if (record.photoCount > 0) {
+                Spacer(Modifier.height(8.dp))
+                AttachmentThumbnails(
+                    entityType = "MaintenanceRecord",
+                    entityId = record.id,
+                    photoCount = record.photoCount,
+                    loadAttachments = loadAttachments
+                )
             }
         }
     }

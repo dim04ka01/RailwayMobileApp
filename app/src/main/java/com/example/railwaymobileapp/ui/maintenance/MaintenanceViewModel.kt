@@ -40,11 +40,18 @@ class MaintenanceViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MaintenanceUiState())
     val uiState: StateFlow<MaintenanceUiState> = _uiState.asStateFlow()
 
-    init { loadAll() }
+    /**
+     * Кэш вложений по ключу (entityType, entityId).
+     * Защищает от повторных сетевых запросов при рекомпозиции / скролле списка.
+     * Сбрасывается в loadAll(), чтобы после обновления экрана данные подтягивались заново.
+     */
+    private val attachmentsCache = mutableMapOf<Pair<String, Int>, List<AttachmentDto>>()
 
     fun loadAll() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+            attachmentsCache.clear()
+
             val requestsResult = repository.getRequests()
             val recordsResult = repository.getRecords()
 
@@ -70,5 +77,34 @@ class MaintenanceViewModel @Inject constructor(
 
     fun onRecordTransportFilterChange(transportId: String?) {
         _uiState.update { it.copy(recordTransportFilter = transportId) }
+    }
+
+    /**
+     * Загружает вложения для сущности с кэшированием.
+     * Вызывается из AttachmentThumbnails через produceState.
+     *
+     * entityType: "MaintenanceRequest" | "MaintenanceRecord"
+     */
+    suspend fun loadAttachments(entityType: String, entityId: Int): List<AttachmentDto> {
+        val key = entityType to entityId
+        attachmentsCache[key]?.let { return it }
+
+        val result = when (entityType) {
+            "MaintenanceRequest" -> repository.getRequestAttachments(entityId)
+            "MaintenanceRecord"  -> repository.getRecordAttachments(entityId)
+            else -> return emptyList()
+        }
+
+        return if (result is ApiResult.Success) {
+            attachmentsCache[key] = result.data
+            result.data
+        } else {
+            emptyList()
+        }
+    }
+
+    /** Сброс кэша вложений — вызывать после создания новой записи. */
+    fun invalidateAttachmentCache() {
+        attachmentsCache.clear()
     }
 }

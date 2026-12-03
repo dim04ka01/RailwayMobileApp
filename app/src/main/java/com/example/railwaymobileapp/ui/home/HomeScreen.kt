@@ -52,7 +52,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Вагоны") }
             Button(
-                onClick = onOpenRecognition, // <-- Добавьте этот параметр в HomeScreen
+                onClick = onOpenRecognition,
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Распознать вагон по фото") }
         }

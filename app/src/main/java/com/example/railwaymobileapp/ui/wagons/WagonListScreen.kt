@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Build
@@ -27,6 +28,7 @@ import com.example.railwaymobileapp.data.model.transport.WagonDto
 @Composable
 fun WagonListScreen(
     onBack: () -> Unit,
+    onWagonClick: (String) -> Unit,
     viewModel: WagonViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,7 +84,10 @@ fun WagonListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(uiState.wagons, key = { it.id }) { wagon ->
-                            WagonCard(wagon = wagon)
+                            WagonCard(
+                                wagon = wagon,
+                                onClick = { onWagonClick(wagon.id) }
+                            )
                         }
                     }
                 }
@@ -92,9 +97,14 @@ fun WagonListScreen(
 }
 
 @Composable
-fun WagonCard(wagon: WagonDto) {
+fun WagonCard(
+    wagon: WagonDto,
+    onClick: () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -107,7 +117,7 @@ fun WagonCard(wagon: WagonDto) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Левая часть: Номер вагона
+            // Левая часть: номер вагона
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -117,7 +127,9 @@ fun WagonCard(wagon: WagonDto) {
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
                     text = wagon.wagonType?.name ?: "Тип не указан",
                     fontSize = 16.sp,
@@ -126,7 +138,7 @@ fun WagonCard(wagon: WagonDto) {
                 )
             }
 
-            // Правая часть: Дополнительные данные
+            // Правая часть: дополнительная информация
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -135,6 +147,7 @@ fun WagonCard(wagon: WagonDto) {
                     icon = Icons.Outlined.Build,
                     text = wagon.wagonModel?.name ?: "Модель не указана"
                 )
+
                 InfoRow(
                     icon = Icons.Outlined.CalendarToday,
                     text = wagon.productionDate ?: "Дата неизвестна"

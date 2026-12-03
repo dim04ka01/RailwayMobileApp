@@ -1,17 +1,19 @@
 package com.example.railwaymobileapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.railwaymobileapp.ui.auth.LoginScreen
 import com.example.railwaymobileapp.ui.home.HomeScreen
 import com.example.railwaymobileapp.ui.wagons.WagonListScreen
+import com.example.railwaymobileapp.ui.wagons.WagonDetailScreen
 import com.example.railwaymobileapp.ui.recognition.RecognitionScreen
 
 @Composable
 fun AppNavHost() {
-    // Контроллер, который управляет переходами между экранами
     val navController = rememberNavController()
 
     // Начинаем всегда с экрана логина
@@ -20,7 +22,6 @@ fun AppNavHost() {
         startDestination = "login"
     ) {
 
-        // 1. ЭКРАН ЛОГИНА
         composable("login") {
             LoginScreen(
                 onLoginSuccess = {
@@ -34,7 +35,6 @@ fun AppNavHost() {
             )
         }
 
-        // 2. ГЛАВНЫЙ ЭКРАН
         composable("home") {
             HomeScreen(
                 onLogout = {
@@ -44,7 +44,6 @@ fun AppNavHost() {
                     }
                 },
                 onOpenWagons = {
-                    // Переход на экран со списком вагонов
                     navController.navigate("wagons")
                 },
                 onOpenRecognition = {
@@ -53,11 +52,27 @@ fun AppNavHost() {
             )
         }
 
-        // 3. ЭКРАН СО СПИСКОМ ВАГОНОВ
         composable("wagons") {
             WagonListScreen(
                 onBack = {
-                    // Кнопка "Назад" в верхней панели просто закрывает текущий экран
+                    navController.popBackStack()
+                },
+                onWagonClick = { wagonId ->
+                    navController.navigate("wagon/$wagonId")
+                }
+            )
+        }
+
+        composable(
+            route = "wagon/{wagonId}",
+            arguments = listOf(
+                navArgument("wagonId") {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+            WagonDetailScreen(
+                onBack = {
                     navController.popBackStack()
                 }
             )

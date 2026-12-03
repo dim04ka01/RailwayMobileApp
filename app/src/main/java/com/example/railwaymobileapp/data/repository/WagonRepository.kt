@@ -28,4 +28,23 @@ class WagonRepository @Inject constructor(
             ApiResult.Error(e.message ?: "Неизвестная ошибка")
         }
     }
+
+    suspend fun getWagonById(id: String): ApiResult<WagonDto> {
+        return try {
+            val response = wagonApi.getWagon(id)
+
+            if (response.isSuccessful && response.body() != null) {
+                ApiResult.Success(response.body()!!)
+            } else {
+                ApiResult.Error("Ошибка сервера: ${response.code()}")
+            }
+        } catch (e: UnknownHostException) {
+            ApiResult.Error("Сервер недоступен. Проверьте подключение.")
+        } catch (e: SocketTimeoutException) {
+            ApiResult.Error("Превышено время ожидания сервера.")
+        } catch (e: Exception) {
+            ApiResult.Error(e.message ?: "Неизвестная ошибка")
+        }
+    }
+
 }

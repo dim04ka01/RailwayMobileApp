@@ -1,12 +1,15 @@
 package com.example.railwaymobileapp.ui.recognition
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.railwaymobileapp.data.remote.api.UploadApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlin.math.max
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,13 +64,41 @@ class RecognitionViewModel @Inject constructor(
         }
     }
 
-    private fun uriToFile(uri: Uri): File {
+    private fun uriToFile(uri: android.net.Uri): File {
+        val file = File(context.cacheDir, "compressed_${System.currentTimeMillis()}.jpg")
+
+        // 1. Открываем поток и декодируем картинку с уменьшением (чтобы не упасть в OOM)
         val inputStream = context.contentResolver.openInputStream(uri)
-        val file = File(context.cacheDir, "temp_image.jpg")
-        val outputStream = FileOutputStream(file)
-        inputStream?.copyTo(outputStream)
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true // Сначала узнаем размеры
+        }
+        BitmapFactory.decodeStream(inputStream, null, options)
         inputStream?.close()
-        outputStream.close()
+
+        // 2. Вычисляем, во сколько раз уменьшить (до ~1280px по большей стороне)
+        var scale = 1
+        val maxDimension = max(options.outWidth, options.outHeight)
+        if (maxDimension > 1280) {
+            scale = (maxDimension / 1280.0).toInt()
+        }
+
+        val decodeOptions = BitmapFactory.Options().apply {
+            inSampleSize = scale
+        }
+
+        // 3. Декодируем уменьшенную картинку
+        val inputStream2 = context.contentResolver.openInputStream(uri)
+        val bitmap = BitmapFactory.decodeStream(inputStream2, null, decodeOptions)
+        inputStream2?.close()
+
+        // 4. Сжимаем в JPEG с качеством 80% и сохраняем в файл
+        if (bitmap != null) {
+            val outputStream = FileOutputStream(file)
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+            outputStream.flush()
+            outputStream.close()
+            bitmap.recycle() // Очищаем память
+        }
         return file
     }
 }

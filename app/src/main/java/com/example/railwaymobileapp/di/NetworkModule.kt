@@ -40,7 +40,7 @@ object NetworkModule {
             .addInterceptor(authInterceptor)
             .addInterceptor(logging)
             .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)   // OCR-запросы могут быть медленными
+            .readTimeout(30, TimeUnit.SECONDS)   // OCR-запросы могут быть медленными
             .writeTimeout(60, TimeUnit.SECONDS)
             .build()
 

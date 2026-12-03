@@ -18,11 +18,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // ⚠️ ЗАМЕНИТЕ на реальный адрес вашего сервера!
-        // 10.0.2.2 — это localhost компьютера при запуске в эмуляторе.
-        // Для реального устройства укажите LAN-IP вашего ПК, например: "http://192.168.1.100:3000/"
-        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:5000/\"")
-        buildConfigField("String", "UPLOADS_BASE_URL", "\"http://10.0.2.2:5000\"")
+        // wifi
+        // buildConfigField("String", "BASE_URL", "\"http://192.168.1.101:5000/\"")
+        buildConfigField("String", "UPLOADS_BASE_URL", "\"http://192.168.1.101:5000\"")
+        // Без подключения к интернету (нужно ввести IP пк и поключиться к модему телефона)
+        buildConfigField("String", "BASE_URL", "\"http://10.112.183.219:5000/\"")
     }
 
     buildTypes {

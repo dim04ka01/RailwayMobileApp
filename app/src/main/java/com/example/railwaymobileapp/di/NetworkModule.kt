@@ -4,6 +4,7 @@ import com.example.railwaymobileapp.BuildConfig
 import com.example.railwaymobileapp.data.remote.AuthInterceptor
 import com.example.railwaymobileapp.data.remote.api.AuthApi
 import com.example.railwaymobileapp.data.remote.api.LocomotiveApi
+import com.example.railwaymobileapp.data.remote.api.MaintenanceApi
 import com.example.railwaymobileapp.data.remote.api.WagonApi
 import com.example.railwaymobileapp.data.remote.api.UploadApi
 import dagger.Module
@@ -66,6 +67,11 @@ object NetworkModule {
     @Singleton
     fun provideLocomotiveApi(retrofit: Retrofit): LocomotiveApi =
         retrofit.create(LocomotiveApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMaintenanceApi(retrofit: Retrofit): MaintenanceApi =
+        retrofit.create(MaintenanceApi::class.java)
 
     @Provides
     @Singleton

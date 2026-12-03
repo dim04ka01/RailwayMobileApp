@@ -25,6 +25,7 @@ class TokenStorage @Inject constructor(
 
     suspend fun getToken(): String? = dataStore.data.first()[TOKEN_KEY]
     suspend fun getRole(): String? = dataStore.data.first()[ROLE_KEY]
+    suspend fun getLogin(): String? = dataStore.data.first()[USER_LOGIN_KEY]
 
     suspend fun saveSession(token: String, role: String?, login: String?) {
         dataStore.edit { prefs ->

@@ -3,6 +3,7 @@ package com.example.railwaymobileapp.ui.home
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,7 +18,9 @@ fun HomeScreen(
     onLogout: () -> Unit,
     onOpenWagons: () -> Unit,
     onOpenLocomotives: () -> Unit,
+    onOpenMaintenance: () -> Unit,
     onOpenRecognition: () -> Unit,
+    onOpenProfile: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     Scaffold(
@@ -25,12 +28,8 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("Главная") },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.logout {
-                            onLogout()
-                        }
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Выйти")
+                    IconButton(onClick = onOpenProfile) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = "Профиль")
                     }
                 }
             )
@@ -48,6 +47,10 @@ fun HomeScreen(
                 "Разделы системы будут появляться здесь по мере готовности.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Button(
+                onClick = onOpenMaintenance,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Обслуживание") }
             Button(
                 onClick = onOpenWagons,
                 modifier = Modifier.fillMaxWidth()

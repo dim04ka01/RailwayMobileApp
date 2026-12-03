@@ -13,6 +13,10 @@ import com.example.railwaymobileapp.ui.wagons.WagonDetailScreen
 import com.example.railwaymobileapp.ui.locomotives.LocomotiveListScreen
 import com.example.railwaymobileapp.ui.locomotives.LocomotiveDetailScreen
 import com.example.railwaymobileapp.ui.recognition.RecognitionScreen
+import com.example.railwaymobileapp.ui.profile.ProfileScreen
+import com.example.railwaymobileapp.ui.maintenance.MaintenanceScreen
+import com.example.railwaymobileapp.ui.maintenance.CreateMaintenanceRecordScreen
+import com.example.railwaymobileapp.ui.maintenance.MaintenanceRequestDetailScreen
 
 @Composable
 fun AppNavHost() {
@@ -45,14 +49,22 @@ fun AppNavHost() {
                         popUpTo("home") { inclusive = true }
                     }
                 },
-                onOpenWagons = {
-                    navController.navigate("wagons")
-                },
-                onOpenLocomotives = {
-                    navController.navigate("locomotives")
-                },
-                onOpenRecognition = {
-                    navController.navigate("recognition")
+                onOpenWagons = { navController.navigate("wagons") },
+                onOpenLocomotives = { navController.navigate("locomotives") },
+                onOpenMaintenance = { navController.navigate("maintenance") },
+                onOpenRecognition = { navController.navigate("recognition") },
+                onOpenProfile = { navController.navigate("profile") }
+            )
+        }
+
+        composable("profile") {
+            ProfileScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = {
+                    navController.navigate("login") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -82,6 +94,7 @@ fun AppNavHost() {
                 }
             )
         }
+
         composable("locomotives") {
             LocomotiveListScreen(
                 onBack = { navController.popBackStack() },
@@ -101,8 +114,60 @@ fun AppNavHost() {
                 onBack = { navController.popBackStack() }
             )
         }
+
         composable("recognition") {
             RecognitionScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable("maintenance") {
+            MaintenanceScreen(
+                onBack = { navController.popBackStack() },
+                onAddRecord = { navController.navigate("maintenance/create") },
+                onRequestClick = { requestId ->
+                    navController.navigate("maintenance/request/$requestId")
+                }
+            )
+        }
+
+        composable(
+            route = "maintenance/request/{requestId}",
+            arguments = listOf(navArgument("requestId") { type = NavType.IntType })
+        ) { backStack ->
+            val requestId = backStack.arguments?.getInt("requestId") ?: return@composable
+            MaintenanceRequestDetailScreen(
+                onBack = { navController.popBackStack() },
+                onExecuteRequest = { transportId, reqId ->
+                    navController.navigate("maintenance/create-from-request/$transportId/$reqId")
+                }
+            )
+        }
+
+        // Форма создания записи «с нуля» (из кнопки «+» в списке обслуживания)
+        composable("maintenance/create") {
+            CreateMaintenanceRecordScreen(
+                transportId = null,
+                requestId = null,
+                onBack = { navController.popBackStack() },
+                onCreated = { navController.popBackStack() }
+            )
+        }
+
+        // Форма создания записи с предзаполнением из заявки («Выполнить заявку»)
+        composable(
+            route = "maintenance/create-from-request/{transportId}/{requestId}",
+            arguments = listOf(
+                navArgument("transportId") { type = NavType.StringType },
+                navArgument("requestId") { type = NavType.IntType }
+            )
+        ) { backStack ->
+            val transportId = backStack.arguments?.getString("transportId")
+            val requestId = backStack.arguments?.getInt("requestId")
+            CreateMaintenanceRecordScreen(
+                transportId = transportId,
+                requestId = requestId,
+                onBack = { navController.popBackStack() },
+                onCreated = { navController.popBackStack() }
+            )
         }
     }
 }

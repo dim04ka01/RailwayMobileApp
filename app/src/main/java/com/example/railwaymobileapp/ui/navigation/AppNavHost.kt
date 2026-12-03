@@ -10,6 +10,8 @@ import com.example.railwaymobileapp.ui.auth.LoginScreen
 import com.example.railwaymobileapp.ui.home.HomeScreen
 import com.example.railwaymobileapp.ui.wagons.WagonListScreen
 import com.example.railwaymobileapp.ui.wagons.WagonDetailScreen
+import com.example.railwaymobileapp.ui.locomotives.LocomotiveListScreen
+import com.example.railwaymobileapp.ui.locomotives.LocomotiveDetailScreen
 import com.example.railwaymobileapp.ui.recognition.RecognitionScreen
 
 @Composable
@@ -46,6 +48,9 @@ fun AppNavHost() {
                 onOpenWagons = {
                     navController.navigate("wagons")
                 },
+                onOpenLocomotives = {
+                    navController.navigate("locomotives")
+                },
                 onOpenRecognition = {
                     navController.navigate("recognition")
                 }
@@ -75,6 +80,25 @@ fun AppNavHost() {
                 onBack = {
                     navController.popBackStack()
                 }
+            )
+        }
+        composable("locomotives") {
+            LocomotiveListScreen(
+                onBack = { navController.popBackStack() },
+                onLocomotiveClick = { locomotiveId ->
+                    navController.navigate("locomotive/$locomotiveId")
+                }
+            )
+        }
+
+        composable(
+            route = "locomotive/{locomotiveId}",
+            arguments = listOf(
+                navArgument("locomotiveId") { type = NavType.StringType }
+            )
+        ) {
+            LocomotiveDetailScreen(
+                onBack = { navController.popBackStack() }
             )
         }
         composable("recognition") {

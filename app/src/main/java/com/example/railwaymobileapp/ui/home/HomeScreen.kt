@@ -16,6 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 fun HomeScreen(
     onLogout: () -> Unit,
     onOpenWagons: () -> Unit,
+    onOpenLocomotives: () -> Unit,
     onOpenRecognition: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -52,9 +53,14 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Вагоны") }
             Button(
+                onClick = onOpenLocomotives,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Локомотивы") }
+            Button(
                 onClick = onOpenRecognition,
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Распознать вагон по фото") }
+
         }
     }
 }
